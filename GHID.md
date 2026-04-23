@@ -1,210 +1,152 @@
 # Ghid de instalare pentru cursanți
 
-Bun venit! Acest ghid te duce pas cu pas prin setup-ul stackului pe Claude Code-ul tău. Durează ~10 minute.
+Acest ghid îți arată cum să instalezi stackul Orchestrated Engineering folosind doar **Claude Code în VS Code**, prin prompt-uri conversaționale. Nu deschizi terminalul, copiezi promptul în Claude Code și el face restul.
+
+Durată: ~5 minute.
 
 ## Ce o să ai după instalare
 
-- **2 MCP servers** conectați la Claude Code:
-  - **Playwright**: Claude poate deschide un browser, face screenshot-uri, testa layout-uri.
-  - **Context7**: Claude are acces la documentație actualizată pentru librării (React, Next.js, Prisma etc.). Nu mai halucinează sintaxă veche.
-- **6 agenți specializați** care lucrează în background: review de cod, verificare teste, analiză comentarii, detecție erori tăcute, review tipuri.
-- **Plugin claude-mem** pentru memorie persistentă între sesiuni. Îl întrebi "cum am rezolvat X data trecută?" și-ți zice.
+- **Playwright MCP**: Claude poate deschide browser, face screenshot-uri, testa layout-uri și flow-uri.
+- **Context7 MCP**: Claude aduce documentație actualizată pentru librării (React, Next.js, Prisma etc.). Fără halucinații de sintaxă veche.
+- **6 agenți specializați**: review de cod, simplificare, verificare comentarii, analiza testelor dintr-un PR, detecție erori tăcute, review design de tipuri.
+- **Plugin claude-mem**: memorie persistentă între sesiuni Claude Code.
 
-## Înainte să începi
+## Ce ai deja din onboarding-ul comunității
 
-### Ai nevoie pe calculator:
+- VS Code cu Claude Code instalat
+- git CLI configurat
+- MCP infrastructure conectată
 
-1. **Mac sau Linux**. Pentru Windows, vezi [FAQ](#faq) la final.
-2. **Claude Code CLI** instalat și autentificat. Dacă n-ai, mergi la [code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup) și urmează instrucțiunile.
-3. **Node.js versiunea 18 sau mai nouă** (necesar pentru Playwright). Verifică cu:
-   ```bash
-   node --version
-   ```
-   Dacă nu-l ai sau e mai vechi, descarcă LTS de la [nodejs.org](https://nodejs.org).
-4. **git** instalat. Verifică cu:
-   ```bash
-   git --version
-   ```
-   Pe Mac, dacă nu-l ai, sistemul te invită să-l instalezi automat când rulezi comanda.
+Dacă vreunul dintre astea îți lipsește, spune în grupul comunității înainte să continui.
 
-### Autentificare Claude Code (dacă e prima dată)
+## Pasul 1. Deschide Claude Code
 
-```bash
-claude auth login
+1. Deschide VS Code.
+2. Deschide un folder unde vrei să pui stackul (ex: `Documents`). Dacă n-ai unul, oricare merge.
+3. Deschide panelul Claude Code (din sidebar sau `Cmd+Shift+P` → scrie "Claude").
+
+## Pasul 2. Copiază acest prompt în Claude Code
+
+```
+Instalează-mi stackul Orchestrated Engineering System.
+
+Pași:
+1. Clonează repo-ul https://github.com/danutmitrut/orchestrated-engineering-stack.git în folderul curent
+2. Intră în folderul clonat și rulează install.sh
+3. După ce termină, raportează-mi ce MCP-uri au fost adăugate și câți agenți s-au copiat
 ```
 
-Urmează pașii din browser.
+Ce va face Claude Code:
+- Clonează repo-ul
+- Rulează scriptul care adaugă Playwright și Context7 ca MCP servers la scope user
+- Copiază cei 6 agenți în `~/.claude/agents/`
+- Îți va cere pe parcurs permisiune să ruleze anumite comenzi, aprobă-le
 
-## Pasul 1. Clonează repo-ul
+## Pasul 3. Instalează pluginul claude-mem
 
-Deschide **Terminal** și alege unde vrei să pui folderul pe calculator. Un loc logic e `~/Documents`:
-
-```bash
-cd ~/Documents
-git clone https://github.com/danutmitrut/orchestrated-engineering-stack.git
-cd orchestrated-engineering-stack
-```
-
-Ce s-a întâmplat:
-- `cd ~/Documents`: intri în folderul Documents
-- `git clone ...`: descarci repo-ul
-- `cd orchestrated-engineering-stack`: intri în folder
-
-## Pasul 2. Rulează scriptul de instalare
-
-```bash
-./install.sh
-```
-
-Scriptul:
-1. Verifică că ai Claude Code și Node.js.
-2. Adaugă Playwright și Context7 ca MCP servers (vor fi disponibile în toate proiectele tale).
-3. Copiază cei 6 agenți în `~/.claude/agents/`.
-4. Îți arată la final ce comenzi să rulezi pentru claude-mem.
-
-Dacă vezi erori colorate cu roșu, citește mesajul. De obicei îți spune clar ce lipsește (ex: "Node.js lipsește").
-
-## Pasul 3. Instalează plugin-ul claude-mem
-
-Acesta nu se poate instala din shell, trebuie dintr-o sesiune Claude Code.
-
-Pornește o sesiune nouă Claude Code:
-
-```bash
-claude
-```
-
-În sesiune, scrie (una câte una, apăsând Enter după fiecare):
+Pluginurile se instalează cu slash commands direct în Claude Code. Tastează (sau copiază) câte unul pe rând:
 
 ```
 /plugin marketplace add thedotmack/claude-mem
 ```
 
-Confirmă când te întreabă.
+Claude Code te va întreba să confirmi, confirmă.
 
 ```
 /plugin install claude-mem@thedotmack
 ```
 
-Confirmă. Gata.
+Confirmă din nou. Gata, plugin instalat.
 
 ## Pasul 4. Verifică că totul merge
 
-### MCP servers
-
-În terminal:
-
-```bash
-claude mcp list
-```
-
-Trebuie să vezi ceva gen:
+Copiază promptul în Claude Code:
 
 ```
-playwright: connected
-context7: connected
+Verifică-mi setup-ul stackului Orchestrated Engineering:
+- MCP-urile Playwright și Context7 sunt conectate?
+- Agenții code-reviewer, code-simplifier, comment-analyzer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer sunt în ~/.claude/agents/?
+- Pluginul claude-mem este instalat?
+
+Dă-mi un sumar clar la final.
 ```
 
-### Agenți
+Claude Code îți va arăta statusul fiecărui element. Dacă vezi ceva "failed", vezi secțiunea [Probleme](#probleme-frecvente).
 
-Agenții nu au comandă de listat, dar funcționează automat. Ca să testezi:
-1. Deschide o sesiune Claude Code într-un proiect cu cod (`claude` în rădăcina proiectului).
-2. Spune-i: "fă code review la modificările mele necommit-ate".
-3. Claude va folosi automat agent-ul `code-reviewer`.
+## Pasul 5. Testează stackul
 
-### Plugin claude-mem
+Ca să vezi că merge în practică, încearcă:
 
-Într-o sesiune Claude Code:
-
+**Test agenți:**
 ```
-/plugin list
+Fă code review la modificările mele necommit-ate folosind agentul code-reviewer.
 ```
 
-Trebuie să apară `claude-mem@thedotmack` ca instalat.
-
-## Gata!
-
-Ai stackul complet. Acum poți face `cd` în orice proiect și să folosești Claude Code cu toate aceste capabilități.
-
----
-
-## FAQ
-
-### Am Windows, ce fac?
-
-Ai două opțiuni:
-1. **WSL (Windows Subsystem for Linux)** (recomandat): instalează-l din Microsoft Store ("Ubuntu"), apoi rulează toate comenzile din acest ghid în WSL.
-2. **Git Bash**: vine cu [Git for Windows](https://git-scm.com/download/win). Majoritatea comenzilor merg, dar unele lucruri Node pot fi ciudate.
-
-### `./install.sh: Permission denied`
-
-Scriptul nu are drepturi de execuție. Rulează:
-
-```bash
-chmod +x install.sh
-./install.sh
+**Test Context7:**
+```
+Arată-mi cum fac server-side rendering în Next.js 15 folosind Context7 pentru documentație actualizată.
 ```
 
-### `claude: command not found` după ce am instalat Claude Code
-
-Terminalul încă nu vede comanda. Închide și redeschide Terminal-ul, sau rulează:
-
-```bash
-source ~/.zshrc    # Mac (zsh default)
-source ~/.bashrc   # Linux sau Mac cu bash
+**Test Playwright:**
+```
+Deschide https://example.com cu Playwright și fă un screenshot pe care să-l salvezi.
 ```
 
-### MCP-urile apar "failed" la `claude mcp list`
-
-1. Rulează `claude mcp list` din nou, uneori prima conexiune e lentă.
-2. Pentru Playwright: verifică că ai Node.js 18+ cu `node --version`.
-3. Pentru Context7: verifică că ai internet.
-4. Dacă tot nu merge, șterge și reinstalează:
-   ```bash
-   claude mcp remove playwright
-   claude mcp remove context7
-   ./install.sh
-   ```
-
-### Am deja setup Claude Code cu alt cont și vreau să fac pe ăsta
-
-```bash
-claude auth logout
-claude auth login
+**Test claude-mem:**
+```
+Ce am lucrat în sesiunile anterioare? Caută în memoria claude-mem.
 ```
 
-### Vreau să dezinstalez tot
+## Update viitor când apar agenți noi
 
-```bash
-claude mcp remove playwright
-claude mcp remove context7
-rm ~/.claude/agents/code-reviewer.md
-rm ~/.claude/agents/code-simplifier.md
-rm ~/.claude/agents/comment-analyzer.md
-rm ~/.claude/agents/pr-test-analyzer.md
-rm ~/.claude/agents/silent-failure-hunter.md
-rm ~/.claude/agents/type-design-analyzer.md
-```
-
-Pentru claude-mem, dintr-o sesiune Claude Code:
+Când Dan anunță o versiune nouă a stackului, copiază în Claude Code:
 
 ```
-/plugin uninstall claude-mem@thedotmack
+Fă git pull în folderul orchestrated-engineering-stack și rulează din nou install.sh. Raportează ce s-a adăugat.
 ```
 
-### Cum fac update la stack când apar agenți noi?
+Scriptul e idempotent, nu strică ce ai deja, doar adaugă ce lipsește.
 
-```bash
-cd ~/Documents/orchestrated-engineering-stack
-git pull
-./install.sh
+## Dezinstalare
+
+Dacă vrei să scoți stackul:
+
+```
+Dezinstalează stackul Orchestrated Engineering:
+1. Scoate MCP-urile Playwright și Context7 (claude mcp remove)
+2. Șterge din ~/.claude/agents/ aceste fișiere: code-reviewer.md, code-simplifier.md, comment-analyzer.md, pr-test-analyzer.md, silent-failure-hunter.md, type-design-analyzer.md
+3. Dezinstalează pluginul claude-mem cu /plugin uninstall
 ```
 
-Scriptul e idempotent, nu strică nimic, doar adaugă ce lipsește.
+## Probleme frecvente
+
+### `install.sh: Permission denied`
+
+Spune Claude Code:
+```
+Fă install.sh executabil cu chmod +x și rulează-l din nou.
+```
+
+### MCP-urile apar "failed" sau "disconnected"
+
+```
+Verifică de ce Playwright și Context7 sunt failed. Dacă e o problemă de instalare, scoate-le și adaugă-le din nou.
+```
+
+### Vreau să văd pas cu pas ce a făcut Claude Code
+
+```
+Arată-mi ce comenzi ai rulat până acum și ce rezultat au avut.
+```
+
+### Vreau să confirm fiecare comandă înainte să ruleze
+
+În panoul Claude Code, verifică setarea "Permission Mode" (default ar trebui să-ți ceară confirmare la comenzi destructive).
 
 ## Ajutor
 
-Dacă ceva nu merge, scrie în grupul comunității sau la danmitrut@gmail.com. Include:
-- Output-ul complet al comenzii care a eșuat
-- Versiunea ta de OS (Mac, Linux, Windows/WSL)
-- Ce ai rulat exact (copy-paste)
+Dacă ceva tot nu merge după ce ai încercat promptul de fix, scrie în grupul comunității sau pe mail la danmitrut@gmail.com. Include:
+
+- Prompt-ul exact care a eșuat
+- Ce ți-a răspuns Claude Code (screenshot sau copy-paste)
+- Macul tău (cum ai făcut onboarding-ul)
